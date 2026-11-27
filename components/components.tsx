@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentPropsWithRef, type HTMLAttributes, type ReactNode } from 'react';
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'error';
 const classes = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -35,20 +35,32 @@ export function SelectionCard({ label, selected, onSelectedChange, disabled = fa
     <span className="rhine-selection__content">{children}</span>
   </label>;
 }
-export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface TextFieldProps extends ComponentPropsWithRef<'input'> {
   label: string;
   labelVisibility?: 'visible' | 'hidden';
+  /** Independent inline action or status aligned on the label row, kept outside <label>. */
+  labelAction?: ReactNode;
+  /** Optional trailing control rendered inside the input boundary (e.g. password visibility IconButton). */
+  suffix?: ReactNode;
+  /** 'code' applies wide-tracked monospace formatting for single native verification-code inputs. */
+  variant?: 'default' | 'code';
   hint?: string;
   error?: string;
 }
-export function TextField({ label, labelVisibility = 'visible', hint, error, id: providedId, className, ...props }: TextFieldProps) {
+export function TextField({ label, labelVisibility = 'visible', labelAction, suffix, variant = 'default', hint, error, id: providedId, className, ...props }: TextFieldProps) {
   const generatedId = useId();
   const id = providedId || generatedId;
   if (!label.trim()) throw new Error('TextField requires a non-empty label.');
   const describedBy = [props['aria-describedby'], hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
+  const hasLabelAction = labelVisibility !== 'hidden' && labelAction != null && labelAction !== false;
+  const hasSuffix = suffix != null && suffix !== false;
+  const input = <input {...props} className={variant === 'code' ? 'rhine-field__input--code' : undefined} aria-label={props['aria-label']?.trim() || undefined} aria-labelledby={props['aria-labelledby']?.trim() || undefined} id={id} aria-invalid={error ? true : props['aria-invalid']} aria-describedby={describedBy || undefined} />;
   return <div className={classes('rhine-field', className)}>
-    <label htmlFor={id} className={labelVisibility === 'hidden' ? 'rhine-sr-only' : undefined}>{label}</label>
-    <input {...props} aria-label={props['aria-label']?.trim() || undefined} aria-labelledby={props['aria-labelledby']?.trim() || undefined} id={id} aria-invalid={error ? true : props['aria-invalid']} aria-describedby={describedBy || undefined} />
+    {hasLabelAction ? <div className="rhine-field__heading">
+      <label htmlFor={id}>{label}</label>
+      <div className="rhine-field__label-action">{labelAction}</div>
+    </div> : <label htmlFor={id} className={labelVisibility === 'hidden' ? 'rhine-sr-only' : undefined}>{label}</label>}
+    {hasSuffix ? <div className="rhine-field__control">{input}<span className="rhine-field__suffix">{suffix}</span></div> : input}
     {hint && <span id={`${id}-hint`} className="rhine-field__hint">{hint}</span>}
     {error && <span id={`${id}-error`} className="rhine-field__error" role="alert">{error}</span>}
   </div>;

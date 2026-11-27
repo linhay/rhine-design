@@ -40,5 +40,9 @@ export function StepsGallery() {
       <TextField label="任务备注" value={draft} onChange={event=>setDraft(event.target.value)}/>
       <div className="ds-row ds-gap-top"><Button onClick={()=>setHostStep(value=>(value+1)%4)}>外部切换步骤</Button><Button variant="secondary" onClick={()=>setHostStep(2)}>恢复到核对结果</Button></div>
     </Surface>
+    <Surface className="ds-gap-top" data-steps-demo="inline"><h3>Steps · 紧凑行内引导（inline）</h3>
+      <p className="ds-caption">适用于登录、注册等单焦点分步入口：单行呈现当前步骤，减少正文段落与高度变化。</p>
+      <Steps layout="inline" label="行内任务步骤" current={step} onStepChange={setStep} items={items}/>
+    </Surface>
   </>;
 }

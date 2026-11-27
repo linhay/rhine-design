@@ -27,5 +27,5 @@
 .rhine-toolbar__intro>p { margin-top:4px; }
 .rhine-toolbar__controls { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; flex:2 1 440px; min-width:0; }
 .rhine-toolbar__controls>.rhine-field { flex:1 1 150px; min-width:0; }
-.rhine-toolbar .rhine-field>label { font-size:var(--rhine-text-caption); line-height:var(--rhine-leading-caption); }
+.rhine-toolbar .rhine-field>label,.rhine-toolbar .rhine-field__heading>label { font-size:var(--rhine-text-caption); line-height:var(--rhine-leading-caption); }
 @media(forced-colors:active) { .rhine-select select { appearance:auto; -webkit-appearance:auto; } .rhine-select__arrow { display:none; } }

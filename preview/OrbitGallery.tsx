@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { OrbitEntryExample } from './BackgroundFiltersFixture';
+import { EditorialEntryExample, OrbitEntryExample } from './BackgroundFiltersFixture';
 import { Badge, Button, Disclosure, Inline, OrbitBackdrop, SegmentedControl, Stack, Surface, Switch, Text, TextField } from '../components';
 
 export function OrbitGallery() {
@@ -59,6 +59,10 @@ export function OrbitGallery() {
         </OrbitBackdrop>
         <OrbitEntryExample appearance={appearance} reduced={reduced} />
       </div></div>
+    </Disclosure>
+    <Disclosure title="查看全幅分栏无跳动入口组合" lazyMount>
+      <Text tone="muted">全幅艺术舞台搭配右侧顶锚工作列；切换登录、注册、验证码与密码步骤时，顶部基线与画布位置保持稳定。</Text>
+      <div className="ds-gap-top"><EditorialEntryExample appearance={appearance} reduced={reduced} /></div>
     </Disclosure>
   </section>;
 }

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, Disclosure, Logo, Progress, SegmentedControl, Select, SelectionCard, Surface, Tabs, TextField } from '../components';
+import { Button, Disclosure, IconButton, Logo, Progress, SegmentedControl, Select, SelectionCard, Surface, Tabs, TextField } from '../components';
 
 describe('reusable design components', () => {
   it('keeps Surface native attributes and default spacing when opting out of table container padding', () => {
@@ -110,6 +110,32 @@ describe('reusable design components', () => {
     const input=screen.getByLabelText('名称'); expect(input).toHaveAttribute('aria-invalid','true');
     const ids=input.getAttribute('aria-describedby')!.split(' '); expect(ids).toContain('external');
     expect(ids.slice(1).map(id=>document.getElementById(id)?.textContent)).toEqual(['必填','请填写名称']);
+  });
+  it('supports TextField labelAction, suffix, code variant and ref while preserving default DOM', () => {
+    const ref = createRef<HTMLInputElement>();
+    const onHelp = vi.fn();
+    const onToggle = vi.fn();
+    const { container, rerender } = render(<TextField ref={ref} label="邮箱" />);
+    expect(container.querySelector('.rhine-field > label')).not.toBeNull();
+    expect(container.querySelector('.rhine-field > input')).toBe(ref.current);
+    expect(container.querySelector('.rhine-field__heading')).toBeNull();
+    expect(container.querySelector('.rhine-field__control')).toBeNull();
+
+    rerender(<TextField ref={ref} label="密码" type="password"
+      labelAction={<Button variant="quiet" onClick={onHelp}>忘记密码？</Button>}
+      suffix={<IconButton icon="show" label="显示密码" onClick={onToggle} />} />);
+    const password = screen.getByLabelText('密码');
+    expect(password).toBe(ref.current);
+    const help = screen.getByRole('button', { name: '忘记密码？' });
+    expect(help.closest('label')).toBeNull();
+    fireEvent.click(help); expect(onHelp).toHaveBeenCalledTimes(1);
+    const toggle = screen.getByRole('button', { name: '显示密码' });
+    fireEvent.click(toggle); expect(onToggle).toHaveBeenCalledTimes(1);
+
+    rerender(<TextField label="验证码" variant="code" inputMode="numeric" />);
+    const code = screen.getByLabelText('验证码');
+    expect(code).toHaveClass('rhine-field__input--code');
+    expect(code).not.toHaveAttribute('variant');
   });
   it('does not invent a percentage for unknown progress and clamps known values', () => {
     const {rerender}=render(<Progress label="进度" value={null}/>);
