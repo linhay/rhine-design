@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { Affix, Anchor, App, BorderBeam, Calendar, Cascader, FloatButton, Masonry, QRCode, Result, Slider, Spin, Splitter, Tag, TimePicker, Watermark, type CascadeOption } from '../components';
+import { Affix, Anchor, App, Calendar, Cascader, FloatButton, Masonry, QRCode, Slider, Splitter, Tag, TimePicker, type CascadeOption } from '../components';
 import { Surface, Text, TextField } from '../components';
+import { BorderBeamGallery } from './BorderBeamGallery';
 import { BoundaryExamples } from './BoundaryExamples';
 import { TargetTourGallery } from './MediaGuideGallery';
+import { ResultGallery } from './ResultGallery';
+import { SpinGallery } from './SpinGallery';
+import { WatermarkGallery } from './WatermarkGallery';
 
 const options: CascadeOption[] = [{ value: 'east', label: '东区', children: [{ value: 'a', label: '工作区 A', children: [{ value: 'docs', label: '资料库' }, { value: 'notes', label: '笔记' }] }, { value: 'b', label: '工作区 B' }] }, { value: 'west', label: '西区' }];
 
@@ -29,11 +33,11 @@ export function ProvidedGallery({ id }: { id: string }) {
   if (id === 'qr-code') return <><TextField label="二维码文本" value={qrText} onChange={event => setQrText(event.target.value)} /><p>{new TextEncoder().encode(qrText).length} / 78 字节；UTF-8、M 级纠错。不会自动访问码内地址。</p><QRCode label="示例码" value={qrText} /></>;
   if (id === 'tag') return <div>{tags.map(tag => <Tag key={tag} onClose={() => setTags(current => current.filter(item => item !== tag))}>{tag}</Tag>)}</div>;
   if (id === 'tour') return <TargetTourGallery />;
-  if (id === 'result') return <Result status="success" title="演示已完成" description="这是本地结果，没有写入任何业务数据。" />;
-  if (id === 'spin') return <Spin label="正在读取示例" />;
-  if (id === 'watermark') return <Watermark text="演示"><Surface><Text>水印不阻挡阅读和点击。</Text></Surface></Watermark>;
+  if (id === 'result') return <ResultGallery />;
+  if (id === 'spin') return <SpinGallery />;
+  if (id === 'watermark') return <WatermarkGallery />;
   if (id === 'affix') return <div style={{ height: 240, overflow: 'auto' }}><Affix><Text>滚动时这段保持在容器顶部。</Text></Affix><div style={{ height: 480 }} /></div>;
   if (id === 'app') return <App label="示例应用边界"><Text>这里只划定一块区域，不创建全局提示队列。</Text></App>;
-  if (id === 'border-beam') return <BorderBeam label="边框装饰"><Surface><Text>边框流动不表示加载进度。</Text></Surface></BorderBeam>;
+  if (id === 'border-beam') return <BorderBeamGallery />;
   return null;
 }
