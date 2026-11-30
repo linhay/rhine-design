@@ -1,5 +1,12 @@
 # 版本记录
 
+## 0.19.0（2026-12-01）
+
+- #270：TextField 新增可选 `labelAction`、`suffix`、`variant="code"` 与 `ref` 透传，Steps 新增可选 `layout="inline"`；未传新属性时保持原有调用和 DOM 兼容。
+- 展台改为暖纸编辑风外壳，采用四层侧栏导航和四列紧凑总览，保留主题切换、`#hash` 路由与组件公开入口。
+- 精修 ConfigProvider、NeutronStar、Segmented、Menu、Badge、Descriptions、Collapse、Grid、List、EventTimeline、Util、Result、Spin、Watermark、BorderBeam 和 Divider 展台，补充对应的组合示例与回归断言。
+- Dialog 可选底部操作区的动态增删行为已在 0.18.2 发布，本版本继续保留该焦点、草稿和正文控件连续性。
+
 ## 0.18.2（2026-11-26）
 
 - #268：Dialog 的可选底部操作区出现或消失时，保留正文控件、草稿和已有正文焦点。
