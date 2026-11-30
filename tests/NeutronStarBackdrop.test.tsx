@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BufferGeometry, Material, ShaderMaterial, Vector3, type Scene, type PerspectiveCamera, type Object3D, type Mesh, type Points, type Line } from 'three';
+import { BufferGeometry, Color, Material, ShaderMaterial, Vector3, type Scene, type PerspectiveCamera, type Object3D, type Mesh, type Points, type Line } from 'three';
 import { NeutronStarBackdrop } from '../components/NeutronStarBackdrop';
 import { mountNeutron } from '../components/neutronRenderer';
 
@@ -217,7 +217,7 @@ describe('NeutronStarBackdrop artwork and WebGL lifecycle', () => {
     instance.scene!.traverse(object => { if ((object as Mesh).material instanceof ShaderMaterial && ((object as Mesh).material as ShaderMaterial).uniforms.cool) core ??= object as Mesh<BufferGeometry, ShaderMaterial>; });
     const time = instance.time, initial = core.material.uniforms.cool.value.clone();
     view.scene.setAppearance('original'); expect(instance.time).toBe(time); expect(frames.size).toBe(0);
-    expect(core.material.uniforms.cool.value.toArray()).toEqual([.12, .38, .8]);
+    expect(core.material.uniforms.cool.value.toArray()).toEqual(new Color('#0e2a5c').toArray());
     view.scene.setAppearance('theme'); expect(core.material.uniforms.cool.value).toEqual(initial);
     const actualComputed = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation(element => {

@@ -210,25 +210,45 @@ export function mountNeutron(host: HTMLDivElement, onState: (state: NeutronState
       const css = getComputedStyle(host);
       const read = (token: string, fallback: string) => new Color(css.getPropertyValue(token).trim() || fallback);
       const original = appearance === 'original';
-      const primary = read('--rhine-green', '#425c4b'), secondary = read('--rhine-signal', '#c65c34');
-      const bright = primary.clone().lerp(new Color('#ffffff'), .7);
-      core.material.uniforms.cool.value.copy(original ? new Color().setRGB(.12,.38,.8) : primary);
-      core.material.uniforms.hot.value.copy(original ? new Color().setRGB(.86,.97,1) : bright);
-      core.material.uniforms.edge.value.copy(original ? new Color().setRGB(.16,.47,.94) : secondary);
-      halo.material.uniforms.tint.value.copy(original ? new Color('#4c9aff') : primary);
-      corona.material.uniforms.tint.value.copy(original ? new Color().setRGB(.25,.6,1) : primary);
-      beamMaterial.uniforms.cool.value.copy(original ? new Color().setRGB(.24,.48,1) : secondary);
-      beamMaterial.uniforms.hot.value.copy(original ? new Color().setRGB(.65,.93,1) : bright);
-      streams.material.uniforms.tint.value.copy(original ? new Color().setRGB(.42,.8,1) : primary);
-      particleMaterial.uniforms.tint.value.copy(original ? new Color().setRGB(.18,.46,.78) : read('--rhine-ink', '#242b28'));
+      const bg = read('--rhine-content-bg', '#f7f5f0');
+      const isDarkSurface = bg.r * 0.299 + bg.g * 0.587 + bg.b * 0.114 < 0.45;
+      const primary = read('--rhine-green', '#2f4f3e');
+      const ink = read('--rhine-ink', '#1c1b18');
+      const muted = read('--rhine-muted', '#6e6a62');
+      const bright = isDarkSurface
+        ? primary.clone().lerp(new Color('#ffffff'), 0.78)
+        : primary.clone().lerp(new Color('#f7f5f0'), 0.82);
+      const deepCore = isDarkSurface ? primary : ink.clone().lerp(primary, 0.55);
+      const subtleAccent = isDarkSurface
+        ? primary.clone().lerp(new Color('#d8e6de'), 0.4)
+        : primary.clone().lerp(muted, 0.35);
+
+      core.material.uniforms.cool.value.copy(original ? new Color('#0e2a5c') : deepCore);
+      core.material.uniforms.hot.value.copy(original ? new Color('#e8f9ff') : bright);
+      core.material.uniforms.edge.value.copy(original ? new Color('#38bdf8') : subtleAccent);
+      halo.material.uniforms.tint.value.copy(original ? new Color('#38bdf8') : primary.clone().lerp(bg, isDarkSurface ? 0.25 : 0.45));
+      corona.material.uniforms.tint.value.copy(original ? new Color('#7dd3fc') : subtleAccent);
+      beamMaterial.uniforms.cool.value.copy(original ? new Color('#3b82f6') : primary.clone().lerp(bg, isDarkSurface ? 0.15 : 0.35));
+      beamMaterial.uniforms.hot.value.copy(original ? new Color('#e0f7ff') : bright);
+      streams.material.uniforms.tint.value.copy(original ? new Color('#7dd3fc') : primary);
+      particleMaterial.uniforms.tint.value.copy(original ? new Color('#93c5fd') : muted);
+
       let line = 0;
       for (const child of star.children) if (child instanceof Line) {
         const inner = line++ < 14;
-        child.material.color.copy(original ? new Color(inner ? 0x6bdafa : 0x8976ed) : inner ? primary : secondary);
-        child.material.opacity = original ? inner ? .34 : .16 : inner ? .5 : .3;
+        child.material.color.copy(
+          original
+            ? new Color(inner ? 0x7dd3fc : 0x818cf8)
+            : inner ? primary : muted,
+        );
+        child.material.opacity = original
+          ? (inner ? 0.3 : 0.14)
+          : isDarkSurface
+            ? (inner ? 0.32 : 0.15)
+            : (inner ? 0.22 : 0.11);
       }
       for (const value of [corona.material, beamMaterial, streams.material]) {
-        value.blending = original ? AdditiveBlending : NormalBlending;
+        value.blending = original || isDarkSurface ? AdditiveBlending : NormalBlending;
       }
     }
     function resize() {

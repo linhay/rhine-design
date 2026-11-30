@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { ConfigProviderGallery } from './ConfigProviderGallery';
 import { ManagementIconsGallery } from './ManagementIconsGallery';
 import { ControlledTreeGallery } from './ControlledTreeGallery';
 import { BoundaryExamples } from './BoundaryExamples';
 import { ImageResourceGallery } from './MediaGuideGallery';
-import { AutoComplete, Card, Column, Columns, ConfigProvider, CountBadge, Descriptions, Dropdown, EventTimeline, Flex, Form, Image, List, Message, Notification, Popconfirm } from '../components';
-import { Button, Text, TextField, Select, Surface, Dialog, Cascader, Mentions, NavigationMenu, TreeSelect, Util } from '../components';
+import { AutoComplete, Card, Column, Columns, CountBadge, Descriptions, Dropdown, EventTimeline, Flex, Form, Image, List, Message, Notification, Popconfirm } from '../components';
+import { Button, Text, TextField, Dialog, Cascader, Mentions, NavigationMenu, TreeSelect, Util } from '../components';
 
 export const parityGalleryIds = ['icon', 'flex', 'grid', 'dropdown', 'auto-complete', 'form', 'badge', 'card', 'collapse', 'descriptions', 'image', 'list', 'timeline', 'tree', 'message', 'notification', 'popconfirm', 'config-provider', 'menu', 'tree-select', 'util'] as const;
 
@@ -13,7 +14,6 @@ export function ParityGallery({ id }: { id: string }) {
   const [nav, setNav] = useState('overview');
   const [treeValue, setTreeValue] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>(['root']);
-  const [density, setDensity] = useState<'regular' | 'compact'>('compact');
   const [number, setNumber] = useState('120');
   const [text, setText] = useState('');
   const [saved, setSaved] = useState('未提交');
@@ -37,7 +37,7 @@ export function ParityGallery({ id }: { id: string }) {
   if (id === 'message') return note ? <Message title="已保存演示" onClose={() => setNote(false)}>这不是全局队列。</Message> : <Text>提示已关闭。</Text>;
   if (id === 'notification') return notice ? <Notification title="有一条待查看事项" description="通知留在页面上，直到明确关闭。" onClose={() => setNotice(false)} /> : <Text>通知已关闭。</Text>;
   if (id === 'popconfirm') return <><Popconfirm label="移除示例" title="确认移除这项演示？" onConfirm={() => setConfirmed('已确认移除')} /><Text>{confirmed}</Text></>;
-  if (id === 'config-provider') return <><Select label="局部密度" value={density} onChange={event => setDensity(event.target.value as 'regular' | 'compact')}><option value="regular">常规</option><option value="compact">紧凑</option></Select><ConfigProvider density={density}><Surface><TextField label="区域名称" defaultValue="草稿不随密度切换丢失" /><Button>区域动作</Button><Dropdown label="区域菜单" items={[{ id:'details', label:'查看详情' }]} onSelect={setPicked} /><Card title="区域卡片"><Text>密度影响内边距和字段间距；命中高度仍至少44px。</Text></Card><ConfigProvider density="regular"><Surface><TextField label="嵌套常规名称" defaultValue="内层独立恢复" /><Button>内层动作</Button></Surface></ConfigProvider></Surface></ConfigProvider></>;
+  if (id === 'config-provider') return <ConfigProviderGallery />;
   if (id === 'menu') return <><NavigationMenu label="横向页面导航" currentId={nav} items={[{ id:'overview', label:'概览', href:'#menu' }, { id:'files', label:'资料', href:'#menu' }, { id:'locked', label:'不可用', href:'#menu', disabled:true }]} onNavigate={(item, event) => { event.preventDefault(); setNav(item.id); }} /><NavigationMenu label="纵向页面导航" orientation="vertical" currentId={nav} items={[{ id:'overview', label:'概览', href:'#menu' }, { id:'files', label:'资料', href:'#menu', children:[{ id:'notes', label:'工作笔记', href:'#menu' }] }]} onNavigate={(item, event) => { event.preventDefault(); setNav(item.id); }} /><Text>当前：{nav}</Text></>;
   if (id === 'tree-select') return <><TreeSelect presentation="dropdown" label="下拉资料选择" nodes={[{ id:'root', label:'研究', selectable:false, children:[{ id:'a', label:'资料 A' }, { id:'b', label:'资料 B' }, { id:'locked', label:'不可选', disabled:true }] }]} value={treeValue} onValueChange={setTreeValue} expandedKeys={expanded} onExpandedChange={setExpanded} /><Text>当前选择：{treeValue.join('、') || '无'}</Text></>;
   if (id === 'util') return <><TextField label="待钳制数值" value={number} onChange={event => setNumber(event.target.value)} /><Text>Util.clamp(Number(value), 0, 100)：{Util.clamp(Number(number), 0, 100)}</Text><code>{Util.classNames('rhine-demo', true && 'is-active', false)}</code><Text>只提供 classNames / clamp 纯函数，不访问 DOM 或请求数据。</Text></>;
