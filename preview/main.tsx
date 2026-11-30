@@ -70,6 +70,7 @@ import { FormIntegrationGallery } from './FormIntegrationGallery';
 import { RichTextGallery } from './RichTextGallery';
 import {TagInputGallery,DisclosureCompositionGallery,MenuCompositionGallery} from './InputCompositionGallery';
 import {StructuredTooltipGallery,DialogGateGallery,ThresholdSliderGallery,SelectionLifecycleGallery,DataRowGallery} from './InteractionContractsGallery';
+import { DividerGallery } from './DividerGallery';
 import { SegmentedGallery } from './SegmentedGallery';
 import type { ReactNode } from 'react';
 
@@ -130,6 +131,7 @@ function Gallery() {
   return <GalleryShell motion={motion} onMotionChange={setMotion}>{section => {
     const official = findAntdComponent(section);
     const view = galleryView(section);
+    if (section === 'divider') return <DividerGallery />;
     if (section === 'segmented') return <SegmentedGallery />;
     if (section==='tag-input'||section==='menu-actions'||section==='disclosure') return <section className="ds-section"><Text as="h1" variant="section">{section==='tag-input'?'TagInput 自由标签':section==='menu-actions'?'Menu 分组与受控选择':'Disclosure 富摘要与首次展开'}</Text><ComponentStageBody sectionId={section} kicker="02 / 组合输入" description={official?.note}>{section==='tag-input'?<TagInputGallery/>:section==='menu-actions'?<MenuCompositionGallery/>:<DisclosureCompositionGallery/>}</ComponentStageBody></section>;
     if (['tooltip','modal','slider','remote-lifecycle','table','tree-select'].includes(section)) return <section className="ds-section"><Text as="h1" variant="section">{official?official.en+' '+official.zh:'远程多选生命周期'}</Text><ComponentStageBody sectionId={section} kicker={`02 / ${official?.category ?? '交互契约'}`} description={official?.note}>{section==='tooltip'?<StructuredTooltipGallery/>:section==='modal'?<DialogGateGallery/>:section==='slider'?<ThresholdSliderGallery/>:section==='table'?<DataRowGallery/>:<SelectionLifecycleGallery tree={section==='tree-select'}/>}</ComponentStageBody></section>;
