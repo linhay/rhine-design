@@ -27,11 +27,24 @@
 .rhine-theme[data-rhine-theme="arknights"] .ds-workspace-head::after {
   content: '';
   position: absolute;
-  left: 32px;
+  left: 28px;
   bottom: -1px;
-  width: min(160px, calc(100% - 32px));
+  width: min(160px, calc(100% - 28px));
   height: 4px;
   background: var(--ak-hazard);
+}
+.rhine-theme[data-rhine-theme="arknights"] .ds-stage {
+  background-color: var(--ak-panel);
+  border-color: var(--rhine-line);
+  border-radius: 0;
+}
+.rhine-theme[data-rhine-theme="arknights"] .ds-taxonomy li > a {
+  background: var(--ak-panel);
+  border-radius: 0;
+}
+.rhine-theme[data-rhine-theme="arknights"] .ds-taxonomy li > a:hover {
+  border-color: var(--ak-accent);
+  background: var(--ak-panel-hi);
 }
 
 /* ================= 侧栏：深色舱室 ================= */

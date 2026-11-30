@@ -43,9 +43,10 @@ export function Breadcrumbs({ items, label = '当前位置' }: BreadcrumbsProps)
 export interface StepItem { id: string; label: string; description?: string }
 export interface StepsProps {
   items: readonly StepItem[]; current: number; label?: string; error?: string;
+  layout?: 'vertical' | 'inline';
   onStepChange?: (index: number) => void;
 }
-export function Steps({ items, current, label = '任务步骤', error, onStepChange }: StepsProps) {
+export function Steps({ items, current, label = '任务步骤', error, layout = 'vertical', onStepChange }: StepsProps) {
   const position = Math.max(0, Math.min(current, items.length));
   const list = useRef<HTMLOListElement>(null);
   const pending = useRef<{ id: string; trigger: HTMLButtonElement } | null>(null);
@@ -62,10 +63,14 @@ export function Steps({ items, current, label = '任务步骤', error, onStepCha
     // A long step can exceed the viewport: reveal its identifying start, not its center.
     target?.querySelector<HTMLElement>('.rhine-steps__number')?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
   });
-  return <ol ref={list} className="rhine-steps" aria-label={label}>{items.map((item, index) => {
+  const inline = layout === 'inline';
+  return <ol ref={list} className={inline ? 'rhine-steps rhine-steps--inline' : 'rhine-steps'} aria-label={label}>{items.map((item, index) => {
     const state = index < position ? 'complete' : index === position ? (error ? 'error' : 'current') : 'pending';
     const status = { complete: '已完成', current: '进行中', error: '需要修正', pending: '未开始' }[state];
-    const content = <><span className="rhine-steps__number" aria-hidden="true">{state === 'complete' ? '✓' : String(index + 1).padStart(2, '0')}</span><span><strong>{item.label}</strong><small>{status}{item.description ? ` · ${item.description}` : ''}{state === 'error' ? ` · ${error}` : ''}</small></span></>;
+    const badge = state === 'complete' ? '✓' : inline ? String(index + 1) : String(index + 1).padStart(2, '0');
+    const content = inline
+      ? <><span className="rhine-steps__number" aria-hidden="true">{badge}</span><span className="rhine-steps__text"><strong>{item.label}</strong><small className={state === 'error' ? 'rhine-steps__error' : 'rhine-sr-only'}>{status}{item.description ? ` · ${item.description}` : ''}{state === 'error' ? ` · ${error}` : ''}</small></span></>
+      : <><span className="rhine-steps__number" aria-hidden="true">{badge}</span><span><strong>{item.label}</strong><small>{status}{item.description ? ` · ${item.description}` : ''}{state === 'error' ? ` · ${error}` : ''}</small></span></>;
     return <li key={item.id} data-state={state} aria-current={index === position ? 'step' : undefined} tabIndex={index === position ? -1 : undefined}>
       {onStepChange && index < position ? <button type="button" onClick={event => {
         const trigger = event.currentTarget;

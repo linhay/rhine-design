@@ -150,6 +150,7 @@
 
 /* ================= 表单 ================= */
 .rhine-theme[data-rhine-theme="arknights"] .rhine-field>label,
+.rhine-theme[data-rhine-theme="arknights"] .rhine-field__heading>label,
 .rhine-theme[data-rhine-theme="arknights"] .rhine-radio-group legend {
   font-family: var(--rhine-mono);
   font-size: 12px;
@@ -163,6 +164,7 @@
 }
 /* Editable field boundaries must remain distinguishable on content and overlay surfaces. */
 .rhine-theme[data-rhine-theme="arknights"] .rhine-field > input:not(:disabled),
+.rhine-theme[data-rhine-theme="arknights"] .rhine-field__control > input:not(:disabled),
 .rhine-theme[data-rhine-theme="arknights"] .rhine-field > textarea:not(:disabled) {
   border-color: #69737d;
 }
@@ -173,6 +175,7 @@
 }
 /* Keep the shared invalid-state contract above the theme's general field rule. */
 .rhine-theme[data-rhine-theme="arknights"] .rhine-field > input[aria-invalid=true]:not(:disabled),
+.rhine-theme[data-rhine-theme="arknights"] .rhine-field__control > input[aria-invalid=true]:not(:disabled),
 .rhine-theme[data-rhine-theme="arknights"] .rhine-field > textarea[aria-invalid=true]:not(:disabled) {
   border-color: var(--rhine-error);
 }
@@ -292,6 +295,10 @@
 }
 .rhine-theme[data-rhine-theme="arknights"] .rhine-steps li[data-state=current],
 .rhine-theme[data-rhine-theme="arknights"] .rhine-steps li[data-state=complete] { border-color: var(--ak-accent); }
+.rhine-theme[data-rhine-theme="arknights"] .rhine-steps--inline .rhine-steps__number { border-radius: 0; color: var(--rhine-muted); }
+.rhine-theme[data-rhine-theme="arknights"] .rhine-steps--inline li[data-state=current]>div { background: none; color: var(--rhine-ink); }
+.rhine-theme[data-rhine-theme="arknights"] .rhine-steps--inline li[data-state=current] .rhine-steps__number { border-color: var(--ak-accent); background: var(--ak-accent); color: var(--ak-accent-ink); }
+.rhine-theme[data-rhine-theme="arknights"] .rhine-steps--inline li[data-state=complete] .rhine-steps__number { border-color: var(--ak-accent); background: rgba(255, 212, 0, .12); color: var(--ak-accent); }
 
 /* 按钮扫光（滑入的高光层） */
 .rhine-theme[data-rhine-theme="arknights"] .rhine-button {

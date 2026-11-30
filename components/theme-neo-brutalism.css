@@ -85,3 +85,5 @@
 .rhine-theme[data-rhine-theme="neo-brutalism"] .rhine-progress__track { height: 10px; border: 1.5px solid var(--rhine-ink); border-radius: 6px; background: #e7ebee; }
 .rhine-theme[data-rhine-theme="neo-brutalism"] .rhine-progress__track>span { background: var(--rhine-signal); }
 .rhine-theme[data-rhine-theme="neo-brutalism"] .rhine-side-nav a[aria-current=page] { color: var(--rhine-ink); border: 2px solid var(--rhine-ink); background: var(--rhine-selected); font-weight: 700; }
+.rhine-theme[data-rhine-theme="neo-brutalism"] .rhine-steps--inline .rhine-steps__number { border-width: 1.5px; }
+.rhine-theme[data-rhine-theme="neo-brutalism"] .rhine-steps--inline li[data-state=current] .rhine-steps__number { border-color: var(--rhine-ink); }

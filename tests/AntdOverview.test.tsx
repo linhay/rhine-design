@@ -28,13 +28,14 @@ describe('Ant Design overview alignment', () => {
     expect(menuCurrentId('button-actions')).toBe('button-actions');
   });
 
-  it('links every official item, including ones Rhine does not implement', () => {
+  it('links streamlined core components by default and hides deprecated wrappers from the main grid', () => {
     expect(antdComponents).toHaveLength(73);
     render(<ComponentOverview />);
-    const general = screen.getByRole('region', { name: /通用/ });
-    expect(within(general).getByRole('link', { name: /Button 按钮/ })).toHaveAttribute('href', '#button');
-    expect(within(general).getByRole('link', { name: /FloatButton 悬浮按钮/ })).toHaveAttribute('href', '#float-button');
-    expect(screen.getAllByRole('link')).toHaveLength(73);
+    const actions = screen.getByRole('region', { name: /动作与图标/ });
+    expect(within(actions).getByRole('link', { name: /Button 按钮/ })).toHaveAttribute('href', '#button');
+    expect(within(actions).getByRole('link', { name: /FloatButton 悬浮按钮/ })).toHaveAttribute('href', '#float-button');
+    expect(screen.queryByRole('link', { name: /Dropdown 下拉菜单/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(61);
   });
 
   it('opens a missing menu item without pretending it is an old chapter', () => {

@@ -38,6 +38,22 @@ describe('navigation and form workflow contracts', () => {
     expect(screen.getAllByText('已完成')).toHaveLength(3);
     expect(document.querySelector('[aria-current=step]')).toBeNull();
   });
+  it('supports compact inline Steps layout with identical state semantics and focus recovery', () => {
+    function InlineDemo() {
+      const [current, setCurrent] = useState(1);
+      return <Steps layout="inline" label="登录步骤" items={[{ id: 'a', label: '输入邮箱' }, { id: 'b', label: '输入验证码' }]} current={current} onStepChange={setCurrent} />;
+    }
+    render(<InlineDemo />);
+    const list = screen.getByRole('list', { name: '登录步骤' });
+    expect(list).toHaveClass('rhine-steps', 'rhine-steps--inline');
+    expect(screen.getByText('输入验证码').closest('li')).toHaveAttribute('aria-current', 'step');
+    const back = screen.getByRole('button', { name: '返回输入邮箱' });
+    back.focus();
+    fireEvent.click(back);
+    const first = screen.getByText('输入邮箱').closest('li')!;
+    expect(first).toHaveFocus();
+    expect(first).toHaveAttribute('aria-current', 'step');
+  });
   it.each(['accept', 'flush'])('focuses the accepted current step after %s updates without adding a Tab stop', mode => {
     render(<StepsGallery/>);
     fireEvent.change(screen.getByRole('combobox',{name:'回退处理'}),{target:{value:mode}});

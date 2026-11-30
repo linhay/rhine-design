@@ -444,4 +444,25 @@ describe('OrbitBackdrop artwork and lifecycle', () => {
     expect(screen.getByRole('textbox', { name: '工作空间名称' })).toHaveValue('新的工作空间');
     fireEvent.click(screen.getByRole('switch', { name: '减少轨道动态' })); expect(frames.size).toBe(0);
   });
+
+  it('mounts the editorial split entry example lazily and preserves its canvas across step and tab switches', () => {
+    render(<OrbitGallery />);
+    expect(screen.queryByRole('tablist', { name: '示例入口模式' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('查看全幅分栏无跳动入口组合'));
+    const entry = document.querySelector('.ds-editorial-entry')!;
+    const canvas = entry.querySelector('canvas');
+    expect(canvas).not.toBeNull();
+    fireEvent.change(within(entry as HTMLElement).getByLabelText('邮箱'), { target: { value: 'member@example.invalid' } });
+    fireEvent.click(within(entry as HTMLElement).getByRole('button', { name: '获取验证码' }));
+    expect(within(entry as HTMLElement).getByLabelText('验证码')).toHaveClass('rhine-field__input--code');
+    expect(entry.querySelector('canvas')).toBe(canvas);
+    fireEvent.click(within(entry as HTMLElement).getByRole('button', { name: '改用密码登录' }));
+    const password = within(entry as HTMLElement).getByLabelText('密码');
+    expect(password).toHaveAttribute('type', 'password');
+    fireEvent.click(within(entry as HTMLElement).getByRole('button', { name: '显示密码' }));
+    expect(password).toHaveAttribute('type', 'text');
+    fireEvent.click(within(entry as HTMLElement).getByRole('tab', { name: '注册' }));
+    expect(within(entry as HTMLElement).getByRole('list', { name: '注册步骤' })).toHaveClass('rhine-steps--inline');
+    expect(entry.querySelector('canvas')).toBe(canvas);
+  });
 });

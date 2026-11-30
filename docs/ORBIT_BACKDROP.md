@@ -96,3 +96,14 @@ CSS zoom 不能替代浏览器原生缩放；`document.hidden` 事件模拟不�
 `controls={false}` 只移除局部控制界面，不关闭动画、不禁用系统或手动减少动态，也不创建额外帧循环。默认用法继续提供暂停入口；用户明确采用无局部按钮的装饰背景时，可由宿主统一动效偏好控制。重新显示控件保留其原暂停状态；改变构图和面板边框不重挂载画布或重置子元素状态。该组合在 0.9.0 新增，旧版本不提供这些选项。
 
 展台中的 `OrbitEntryExample` 按实际容器 760px 重排：宽容器独立艺术栏，窄容器扩展为整页背景，表单保留实色 Surface。布局变更不重挂载画布或输入；`?fixture=orbit-entry` 提供独立验收入口。
+
+## 全幅分栏与顶锚无跳动入口（源码候选，未发布）
+
+当入口页面承担登录、注册、找回与首次激活等多步骤任务时，可用 `composition="full" controls={false} framed={false}` 构建满屏非对称画廊分栏（左艺术舞台 + 右实色工作列），替代把作品缩进角落的卡片式布局：
+
+- **左侧艺术舞台精简文字**：仅保留顶部 `Logo` 与左下角标题及一句短说明，把画面留给完整比例的主题 3D 物件。橙趣主题（`neo-brutalism`）中草莓甜甜圈占据下方主体，宿主应给左下角文字组加 `var(--rhine-surface)` 实底、2px 描边与硬阴影以确保可读性。
+- **右侧顶锚防跳动**：表单列使用顶部锚定（`align-items: flex-start` 加视口相对顶部留白），而非垂直居中；顶部预留固定高度的平级页签/返回槽位，并配合 `Steps layout="inline"` 与单焦点步骤替换（例如邮箱输入→原位替换成身份摘要芯片与 `TextField variant="code"` 验证码输入），避免切换登录/注册、密码/验证码或发码前后整块界面上下跳动。
+- **单原生验证码与内嵌密码显隐**：验证码保持单个原生 `inputMode="numeric" autoComplete="one-time-code"` 字段，使用 `TextField variant="code"` 与 `labelAction` 放置重发/倒计时动作；密码显隐使用 `TextField suffix` 内嵌 44px `IconButton`，避免额外占一行。
+- **窄容器回退**：容器变窄不足以容纳双栏时，同一 `OrbitBackdrop` 扩展为页面背景，隐藏左侧大文案，表单列收敛为居中实色面板并展示紧凑 `Logo`，保持画布实例和已填草稿不重挂载。
+
+展台 `/#orbit` 折叠项「查看全幅分栏无跳动入口组合」及 `?fixture=editorial-entry` 提供完整合成交互演示。上述 `TextField`（`labelAction` / `suffix` / `variant="code"`）与 `Steps`（`layout="inline"`）能力仅存在于当前源码，尚未包含在 npm `0.18.2`。

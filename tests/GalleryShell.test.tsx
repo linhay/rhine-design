@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GalleryShell, filterGalleryNavigation } from '../preview/GalleryShell';
-import { chatFoundationPages } from '../preview/chat-foundation-navigation';
+import { GalleryShell } from '../preview/GalleryShell';
 import { themes } from '@linhey/rhine-design/theme';
 
 function Demo() {
@@ -98,29 +97,6 @@ describe('gallery chapter navigation', () => {
   });
 });
 
-
-describe('Chat Foundation component navigation', () => {
-  it.each(chatFoundationPages)('opens $label as a third-level deep link and restores its parent', ({ id, label }) => {
-    window.history.replaceState(null, '', `#${id}`);
-    render(<Demo />);
-    const directory = screen.getByRole('navigation', { name:'组件目录' });
-    const child = within(directory).getByRole('link', { name:label });
-    expect(child).toHaveAttribute('href', `#${id}`);
-    expect(child).toHaveAttribute('aria-current', 'page');
-    expect(child.closest('ul')).toHaveAttribute('aria-label', 'Chat 基石子导航');
-    expect(within(directory).getByRole('link', { name:'Chat 基石' })).not.toHaveAttribute('aria-current');
-    expect(directory.querySelectorAll('[aria-current=page]')).toHaveLength(1);
-    expect(screen.getByRole('heading')).toHaveTextContent(id);
-    expect(within(screen.getByRole('navigation', { name:'展台位置' })).getByRole('link', { name:'Chat 基石' })).toHaveAttribute('href', '#chat-foundation');
-    navigate('#chat-foundation');
-    expect(screen.getByRole('heading')).toHaveTextContent('chat-foundation');
-    navigate(`#${id}`);
-    expect(screen.getByRole('heading')).toHaveTextContent(id);
-    expect(screen.getByRole('main')).toHaveFocus();
-  });
-});
-
-
 describe('directory search', () => {
   it('matches Chinese, English and categories without changing chapter or preferences', () => {
     window.history.replaceState(null, '', '#forms'); render(<Demo />);
@@ -133,12 +109,6 @@ describe('directory search', () => {
     fireEvent.change(search, { target:{ value:'日历' } }); expect(within(nav).getAllByRole('link')).toHaveLength(1);
     fireEvent.change(search, { target:{ value:'数据录入' } }); expect(within(nav).getByRole('link', { name:'Input 输入框' })).toBeInTheDocument();
   });
-  it('retains the Chat parent when only one descendant matches', () => {
-    const groups = filterGalleryNavigation('MessageMeta');
-    expect(groups).toHaveLength(1); expect(groups[0].items).toHaveLength(1);
-    expect(groups[0].items[0].id).toBe('chat-foundation');
-    expect(groups[0].items[0].children?.map(item => item.label)).toEqual(['MessageMeta']);
-  });
   it('clears no-results search before a second Escape closes the compact menu', () => {
     render(<Demo />); const toggle = screen.getByRole('button', { name:'目录' }); fireEvent.click(toggle);
     const search = screen.getByRole('searchbox', { name:'搜索组件' });
@@ -150,6 +120,22 @@ describe('directory search', () => {
     render(<Demo />); const search = screen.getByRole('searchbox', { name:'搜索组件' });
     fireEvent.change(search, { target:{ value:'日历' } }); fireEvent.click(screen.getByRole('button', { name:'清空目录搜索' }));
     expect(search).toHaveValue(''); expect(search).toHaveFocus();
-    expect(within(screen.getByRole('navigation', { name:'组件目录' })).getAllByRole('link').length).toBeGreaterThan(73);
+    expect(within(screen.getByRole('navigation', { name:'组件目录' })).getAllByRole('link').length).toBeGreaterThan(15);
+  });
+  it('excludes Chat 基石 from sidebar, collapses secondary groups by default, and resolves aliases', () => {
+    render(<Demo />);
+    expect(screen.queryByRole('link', { name:'Chat 基石' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name:'ChatShell' })).not.toBeInTheDocument();
+
+    const recipeToggle = screen.getByRole('button', { name:/04 · 配方 · 设置工作台/ });
+    expect(recipeToggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(recipeToggle);
+    expect(recipeToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name:'设置导航弹窗' })).toBeInTheDocument();
+
+    const search = screen.getByRole('searchbox', { name:'搜索组件' });
+    fireEvent.change(search, { target:{ value:'Dropdown' } });
+    expect(screen.getByRole('link', { name:/Menu 导航菜单/ })).toBeInTheDocument();
+    expect(screen.getByText('替代 Dropdown')).toBeInTheDocument();
   });
 });
